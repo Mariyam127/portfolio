@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mariyam Hanan Javid — Space Portfolio</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:#020818;
+  color:#e0e8ff;
+  overflow:hidden;
+  height:100vh; width:100vw;
+}
+canvas#stars {
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  z-index:0; pointer-events:none;
+}
+
+/* ======= NEBULA ======= */
+.nebula {
+  position:fixed; border-radius:50%;
+  pointer-events:none; z-index:0;
+  filter:blur(90px); opacity:0.13;
+}
+
+/* ======= LANDING ======= */
+#landing {
+  position:fixed; inset:0; z-index:10;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  transition:opacity 0.8s, transform 0.8s;
+}
+
+/* Animated grid lines in background */
+.grid-lines {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden; opacity:0.04;
+}
+.grid-lines::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(167,139,250,1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167,139,250,1) 1px, transparent 1px);
+  background-size:60px 60px;
+  animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove { from{background-position:0 0;} to{background-position:60px 60px;} }
+
+/* Orb behind name */
+.orb {
+  position:absolute;
+  width:420px; height:420px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(99,60,220,0.22) 0%, transparent 70%);
+  pointer-events:none;
+  animation:orbPulse 6s ease-in-out infinite;
+}
+@keyframes orbPulse {
+  0%,100%{transform:scale(1); opacity:0.7;}
+  50%{transform:scale(1.12); opacity:1;}
+}
+
+/* Typewriter cursor */
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+.cursor { animation:blink 1s infinite; color:#a78bfa; }
+
+.l-name {
+  font-size:3.4rem; font-weight:800; letter-spacing:3px;
+  background:linear-gradient(100deg,#c4b5fd 0%,#818cf8 40%,#38bdf8 80%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; text-align:center;
+  position:relative; z-index:1;
+  text-shadow:none;
+  animation:nameIn 1s ease both;
+}
+@keyframes nameIn {
+  from{opacity:0; transform:translateY(30px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.l-degree {
+  margin-top:12px;
+  font-size:0.95rem; letter-spacing:4px;
+  text-transform:uppercase; color:#7dd3fc;
+  position:relative; z-index:1;
+  animation:nameIn 1s 0.3s ease both;
+}
+
+.l-year {
+  font-size:0.82rem; color:#475569; letter-spacing:2px;
+  margin-top:5px; position:relative; z-index:1;
+  animation:nameIn 1s 0.5s ease both;
+}
+
+/* Floating mini rocket for landing */
+.mini-rocket-wrap {
+  position:absolute;
+  animation:floatAround 8s ease-in-out infinite;
+  pointer-events:none; z-index:2;
+}
+@keyframes floatAround {
+  0%{transform:translate(0,0) rotate(-5deg);}
+  25%{transform:translate(20px,-25px) rotate(5deg);}
+  50%{transform:translate(-10px,-40px) rotate(-8deg);}
+  75%{transform:translate(-25px,-15px) rotate(4deg);}
+  100%{transform:translate(0,0) rotate(-5deg);}
+}
+
+/* Stars ring around name */
+.star-ring { position:absolute; pointer-events:none; z-index:1; }
+
+.enter-btn {
+  margin-top:42px; padding:15px 52px;
+  background:transparent;
+  color:#c4b5fd; border:1px solid rgba(167,139,250,0.5);
+  border-radius:50px; font-size:1rem; font-weight:600;
+  letter-spacing:2px; cursor:pointer;
+  position:relative; overflow:hidden; z-index:2;
+  transition:color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  animation:nameIn 1s 0.8s ease both;
+  text-transform:uppercase;
+}
+.enter-btn::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(124,58,237,0),rgba(124,58,237,0));
+  transition:background 0.4s;
+}
+.enter-btn:hover {
+  color:#fff; border-color:#a78bfa;
+  box-shadow:0 0 40px rgba(124,58,237,0.5), inset 0 0 20px rgba(124,58,237,0.15);
+}
+.enter-btn:hover::before {
+  background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(37,99,235,0.15));
+}
+.enter-btn .btn-text { position:relative; z-index:1; }
+
+/* Orbiting dot ring around button */
+.btn-orbit {
+  position:absolute; inset:-20px; border-radius:50%;
+  border:1px dashed rgba(167,139,250,0.2);
+  pointer-events:none;
+  animation:btnOrbit 8s linear infinite;
+}
+.btn-orbit-dot {
+  position:absolute; width:6px; height:6px; border-radius:50%;
+  background:#a78bfa; top:-3px; left:50%; transform:translateX(-50%);
+  box-shadow:0 0 8px #a78bfa;
+}
+@keyframes btnOrbit { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+.hint-keys {
+  margin-top:14px; font-size:0.72rem; color:#334155; letter-spacing:1px;
+  animation:nameIn 1s 1.1s ease both; position:relative; z-index:2;
+}
+
+/* ======= SPACE SCREEN ======= */
+#space { position:fixed; inset:0; z-index:5; display:none; overflow:hidden; }
+
+#hint-bar {
+  position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+  z-index:20; background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:20px; padding:7px 20px;
+  font-size:0.78rem; color:#475569; pointer-events:none;
+  transition:opacity 0.5s; white-space:nowrap;
+}
+
+/* Key display */
+#key-display {
+  position:fixed; bottom:60px; right:24px; z-index:20;
+  display:none; flex-direction:column; align-items:center; gap:3px;
+}
+#key-display .krow { display:flex; gap:3px; justify-content:center; }
+.kkey {
+  width:26px; height:26px; background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.12); border-radius:5px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.65rem; color:#475569; transition:background 0.1s, color 0.1s;
+}
+.kkey.active { background:rgba(167,139,250,0.2); color:#a78bfa; border-color:#a78bfa; }
+
+/* ======= PLANET LABEL ======= */
+.planet-label {
+  position:absolute; font-size:0.72rem; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase;
+  pointer-events:none; white-space:nowrap;
+}
+
+/* ======= PANEL ======= */
+#panel {
+  position:fixed; right:-450px; top:50%; transform:translateY(-50%);
+  width:410px; max-height:82vh;
+  background:rgba(5,10,30,0.94);
+  border:1px solid rgba(167,139,250,0.3);
+  border-radius:22px; padding:30px;
+  z-index:30;
+  transition:right 0.5s cubic-bezier(0.16,1,0.3,1);
+  overflow-y:auto; backdrop-filter:blur(24px);
+}
+#panel.open { right:20px; }
+#panel::-webkit-scrollbar{width:3px;}
+#panel::-webkit-scrollbar-thumb{background:rgba(167,139,250,0.25);border-radius:3px;}
+.panel-icon{font-size:2rem;margin-bottom:8px;display:block;}
+.panel-title{
+  font-size:1.25rem;font-weight:700;margin-bottom:18px;
+  background:linear-gradient(90deg,#a78bfa,#60a5fa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.panel-section{margin-bottom:18px;}
+.panel-section h4{
+  font-size:0.68rem;letter-spacing:2.5px;text-transform:uppercase;
+  color:#38bdf8;margin-bottom:8px;
+  border-bottom:1px solid rgba(56,189,248,0.12);padding-bottom:5px;
+}
+.panel-section p,.panel-section li{font-size:0.86rem;color:#94a3b8;line-height:1.7;margin-bottom:3px;}
+.panel-section ul{list-style:none;}
+.tag{
+  display:inline-block;border-radius:20px;
+  padding:3px 11px;font-size:0.75rem;margin:2px 2px 2px 0;
+}
+.tag.v{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.35);color:#c4b5fd;}
+.tag.g{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#6ee7b7;}
+.tag.b{background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.3);color:#93c5fd;}
+.tag.a{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);color:#fcd34d;}
+.close-btn{
+  position:absolute;top:14px;right:14px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:50%;width:26px;height:26px;color:#64748b;
+  font-size:0.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;
+}
+.close-btn:hover{background:rgba(255,255,255,0.1);color:#fff;}
+
+/* ======= ROCKET ======= */
+#rocket-wrap {
+  position:absolute; z-index:25; pointer-events:none;
+  width:64px; height:100px;
+}
+#rocket-canvas {
+  position:fixed; z-index:25; pointer-events:none;
+  top:0; left:0; width:100%; height:100%;
+}
+
+/* ======= BACK BTN ======= */
+#back-btn {
+  position:fixed;top:18px;left:18px;z-index:50;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:50px;padding:7px 16px;
+  color:#64748b;font-size:0.8rem;cursor:pointer;
+  display:none;align-items:center;gap:5px;
+  transition:background 0.2s;
+}
+#back-btn:hover{background:rgba(255,255,255,0.1);color:#e2e8f0;}
+
+/* shooting star */
+.shoot{
+  position:fixed;height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,0.9),transparent);
+  border-radius:1px;z-index:1;pointer-events:none;
+  animation:shoot 1.4s linear forwards;
+}
+@keyframes shoot{from{transform:scaleX(0);opacity:1;}to{transform:scaleX(1);opacity:0;}}
+
+/* landing particles */
+.lp {
+  position:absolute; border-radius:50%;
+  pointer-events:none; z-index:0;
+  animation:lpFloat linear infinite;
+}
+@keyframes lpFloat{
+  from{transform:translateY(0) rotate(0deg);opacity:0.6;}
+  to{transform:translateY(-100vh) rotate(720deg);opacity:0;}
+}
+
+/* orbit ring */
+.orbit-ring{
+  position:absolute;border:1px dashed rgba(255,255,255,0.04);
+  border-radius:50%;pointer-events:none;z-index:6;
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="nebula" style="width:500px;height:500px;left:-80px;top:-80px;background:#7c3aed;"></div>
+<div class="nebula" style="width:380px;height:380px;right:-60px;bottom:80px;background:#0ea5e9;"></div>
+<div class="nebula" style="width:280px;height:280px;left:45%;top:38%;background:#059669;"></div>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="grid-lines"></div>
+  <div class="orb"></div>
+
+  <!-- floating particles -->
+  <div id="lp-container"></div>
+
+  <!-- tiny orbiting stars -->
+  <svg class="star-ring" style="width:340px;height:340px;left:50%;top:50%;margin-left:-170px;margin-top:-170px;">
+    <g id="star-orbit-group">
+      <circle cx="170" cy="10" r="2.5" fill="#a78bfa" opacity="0.7"/>
+      <circle cx="330" cy="170" r="1.8" fill="#38bdf8" opacity="0.6"/>
+      <circle cx="170" cy="330" r="2.2" fill="#34d399" opacity="0.6"/>
+      <circle cx="10" cy="170" r="1.5" fill="#f472b6" opacity="0.5"/>
+    </g>
+  </svg>
+
+  <div class="l-name" id="typed-name"></div>
+  <div class="l-degree">B.Tech · Computer Science &amp; Engineering</div>
+  <div class="l-year">AWH Engineering College &nbsp;·&nbsp; 2022 – 2026</div>
+
+  <button class="enter-btn" onclick="enterSpace()">
+    <div class="btn-orbit"><div class="btn-orbit-dot"></div></div>
+    <span class="btn-text">🚀 &nbsp;Enter My Universe</span>
+  </button>
+  <div class="hint-keys">Use arrow keys ← ↑ → ↓ to fly after entering</div>
+</div>
+
+<!-- BACK -->
+<button id="back-btn" onclick="goBack()">← Home</button>
+
+<!-- SPACE -->
+<div id="space"></div>
+
+<!-- ROCKET on canvas -->
+<canvas id="rocket-canvas"></canvas>
+
+<!-- PANEL -->
+<div id="panel">
+  <button class="close-btn" onclick="closePanel()">✕</button>
+  <span class="panel-icon" id="panel-icon">🪐</span>
+  <div class="panel-title" id="panel-title">Planet</div>
+  <div id="panel-content"></div>
+</div>
+
+<!-- hint bar -->
+<div id="hint-bar">🚀 Fly with Arrow Keys · Land on a planet to explore</div>
+
+<!-- key display -->
+<div id="key-display">
+  <div class="krow"><div class="kkey" id="kup">↑</div></div>
+  <div class="krow">
+    <div class="kkey" id="kleft">←</div>
+    <div class="kkey" id="kdown">↓</div>
+    <div class="kkey" id="kright">→</div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STARS
+// ============================================================
+const sc = document.getElementById('stars');
+const sctx = sc.getContext('2d');
+let stars=[];
+function rsz(){sc.width=innerWidth;sc.height=innerHeight;}
+function initStars(){stars=[];for(let i=0;i<300;i++)stars.push({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.6+0.2,o:Math.random()*0.7+0.2,tw:Math.random()*Math.PI*2});}
+function drawStars(){sctx.clearRect(0,0,sc.width,sc.height);stars.forEach(s=>{s.tw+=0.018;const op=s.o*(0.6+0.4*Math.sin(s.tw));sctx.beginPath();sctx.arc(s.x,s.y,s.r,0,Math.PI*2);sctx.fillStyle=`rgba(255,255,255,${op})`;sctx.fill();});requestAnimationFrame(drawStars);}
+rsz();initStars();drawStars();
+window.addEventListener('resize',()=>{rsz();initStars();});
+
+// Shooting stars
+function shoot(){
+  const el=document.createElement('div');el.className='shoot';
+  el.style.cssText=`top:${Math.random()*60}vh;left:${Math.random()*55}vw;width:${80+Math.random()*140}px;transform:rotate(${Math.random()*25-12}deg)`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1500);
+}
+setInterval(shoot,2800);
+
+// ============================================================
+// LANDING TYPEWRITER
+// ============================================================
+const fullName = "Mariyam Hanan Javid";
+let ti=0;
+function typeWriter(){
+  const el=document.getElementById('typed-name');
+  if(ti<=fullName.length){
+    el.innerHTML=fullName.slice(0,ti)+'<span class="cursor">|</span>';
+    ti++; setTimeout(typeWriter,80);
+  }
+}
+typeWriter();
+
+// Star orbit animation
+let starAngle=0;
+function animateStarOrbit(){
+  starAngle+=0.004;
+  document.getElementById('star-orbit-group').setAttribute('transform',`rotate(${starAngle*180/Math.PI},170,170)`);
+  requestAnimationFrame(animateStarOrbit);
+}
+animateStarOrbit();
+
+// Floating particles on landing
+(function(){
+  const c=document.getElementById('lp-container');
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');p.className='lp';
+    const sz=Math.random()*4+1;
+    const colors=['#a78bfa','#60a5fa','#34d399','#f472b6','#fbbf24'];
+    p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:${Math.random()*30}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${6+Math.random()*12}s;animation-delay:${Math.random()*8}s;`;
+    c.appendChild(p);
+  }
+})();
+
+// ============================================================
+// PLANET DATA
+// ============================================================
+const planets=[
+  {id:'summary',icon:'🌟',label:'About',color:'#a78bfa',glow:'rgba(167,139,250,0.45)',size:72,ring:false,posX:.14,posY:.20,
+   content:`<div class="panel-section"><h4>Profile</h4><p>B.Tech CSE graduate passionate about robotics, AI, and crafting smart, user-friendly tech solutions. Strong at problem-solving and debugging.</p></div><div class="panel-section"><h4>Education</h4><p>🎓 B.Tech CSE — AWH Engineering College, Kozhikode (2022–2026)</p><p>📚 Higher Secondary — Ursuline Senior Secondary School, Kannur (2021)</p><p>📖 Secondary — Ursuline SSS, Kannur (2019)</p></div><div class="panel-section"><h4>Languages</h4><span class="tag v">English</span><span class="tag v">Malayalam</span><span class="tag v">Hindi</span></div>`},
+  {id:'projects',icon:'🔬',label:'Projects',color:'#34d399',glow:'rgba(52,211,153,0.4)',size:82,ring:true,posX:.68,posY:.16,
+   content:`<div class="panel-section"><h4>Smart Fire Extinguisher Robot</h4><p>Autonomous fire-fighting robot with real-time control & wireless comms. Web-based monitoring interface sends fire alerts and live status on detection.</p><div style="margin-top:8px"><span class="tag g">Arduino UNO</span><span class="tag g">ESP32</span><span class="tag g">L298N Driver</span><span class="tag g">Relay Module</span><span class="tag g">C/C++</span></div></div><div class="panel-section"><h4>AI College Chatbot</h4><p>AI chatbot answering real-time queries about admissions, courses, fees & campus facilities using NLP on a clean web frontend.</p><div style="margin-top:8px"><span class="tag g">Python</span><span class="tag g">NLP</span><span class="tag g">HTML</span><span class="tag g">CSS</span><span class="tag g">JavaScript</span></div></div>`},
+  {id:'skills',icon:'⚡',label:'Tech Skills',color:'#60a5fa',glow:'rgba(96,165,250,0.4)',size:66,ring:false,posX:.80,posY:.57,
+   content:`<div class="panel-section"><h4>Embedded & Hardware</h4><span class="tag b">Arduino</span><span class="tag b">ESP32</span><span class="tag b">L298N Motor Driver</span><span class="tag b">Relay Module</span></div><div class="panel-section"><h4>Programming</h4><span class="tag b">C</span><span class="tag b">C++</span><span class="tag b">Python</span></div><div class="panel-section"><h4>Web & AI</h4><span class="tag b">HTML</span><span class="tag b">CSS</span><span class="tag b">JavaScript</span><span class="tag b">NLP</span></div><div class="panel-section"><h4>Tools</h4><span class="tag b">Excel</span><span class="tag b">Web Monitoring Interfaces</span></div>`},
+  {id:'softskills',icon:'🌺',label:'Soft Skills',color:'#f472b6',glow:'rgba(244,114,182,0.4)',size:60,ring:true,posX:.55,posY:.74,
+   content:`<div class="panel-section"><h4>Personal Strengths</h4><ul><li>🎯 Leadership — Led IEEE content team</li><li>💬 Communication — Technical & creative writing</li><li>🔗 Coordination — Strong team organizer</li><li>🔄 Adaptability — Quick learner</li><li>✍️ Content Writing — Creative & technical</li></ul></div><div class="panel-section"><h4>Extracurricular</h4><p>📡 <strong style="color:#f9a8d4">Content Lead</strong>, IEEE Student Branch AWHEC (2022–2023)</p></div>`},
+  {id:'contact',icon:'📡',label:'Contact',color:'#fbbf24',glow:'rgba(251,191,36,0.35)',size:57,ring:false,posX:.20,posY:.74,
+   content:`<div class="panel-section"><h4>Get In Touch</h4><p>📧 mariyamh733@gmail.com</p><p>📞 9995198503</p><p>🔗 linkedin.com/in/mariyam-h</p></div><div class="panel-section"><h4>Location</h4><p>📍 Muzhappilangad, Kannur, Kerala — 670662</p></div><div class="panel-section"><h4>Status</h4><span class="tag a">Open to Opportunities</span><span class="tag a">Fresh Graduate</span></div>`},
+  {id:'education',icon:'🪐',label:'Education',color:'#fb923c',glow:'rgba(251,146,60,0.38)',size:76,ring:true,posX:.37,posY:.44,
+   content:`<div class="panel-section"><h4>B.Tech — Computer Science & Engineering</h4><p>AWH Engineering College, Kozhikode</p><p>2022 – 2026</p><span class="tag a">CSE</span><span class="tag a">Robotics</span><span class="tag a">AI</span></div><div class="panel-section"><h4>Higher Secondary (XII)</h4><p>Ursuline Senior Secondary School, Kannur · 2021</p></div><div class="panel-section"><h4>Secondary (X)</h4><p>Ursuline Senior Secondary School, Kannur · 2019</p></div>`}
+];
+
+// ============================================================
+// ROCKET — canvas-based physics
+// ============================================================
+const rc=document.getElementById('rocket-canvas');
+const rctx=rc.getContext('2d');
+let rkX=0,rkY=0,rkVX=0,rkVY=0,rkAngle=-Math.PI/2;
+let rkThrust=false,rkLeft=false,rkRight=false,rkDown=false;
+let spaceActive=false;
+let planetEls=[];
+let activePanel=null;
+let landingPlanet=null;
+let engineFlicker=0;
+let trailParticles=[];
+
+function resizeRC(){rc.width=innerWidth;rc.height=innerHeight;}
+resizeRC();
+window.addEventListener('resize',resizeRC);
+
+// Rocket draw function — detailed realistic rocket
+function drawRocket(x,y,angle,thrusting){
+  rctx.save();
+  rctx.translate(x,y);
+  rctx.rotate(angle+Math.PI/2);
+
+  const bw=22,bh=52;
+
+  // === ENGINE FLAME (drawn first, behind body) ===
+  if(thrusting){
+    engineFlicker=Math.random();
+    const fl=14+engineFlicker*12;
+    const fw=10+engineFlicker*4;
+    const grad=rctx.createLinearGradient(0,bh/2,0,bh/2+fl);
+    grad.addColorStop(0,'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.15,'rgba(255,220,80,0.9)');
+    grad.addColorStop(0.45,'rgba(255,100,20,0.7)');
+    grad.addColorStop(1,'rgba(255,60,0,0)');
+    rctx.beginPath();
+    rctx.ellipse(0,bh/2+fl*0.5,fw/2,fl,0,0,Math.PI*2);
+    rctx.fillStyle=grad;
+    rctx.fill();
+    // inner hot core
+    const grad2=rctx.createLinearGradient(0,bh/2,0,bh/2+fl*0.6);
+    grad2.addColorStop(0,'rgba(255,255,255,1)');
+    grad2.addColorStop(0.3,'rgba(200,240,255,0.8)');
+    grad2.addColorStop(1,'rgba(100,180,255,0)');
+    rctx.beginPath();
+    rctx.ellipse(0,bh/2+fl*0.3,fw/4,fl*0.5,0,0,Math.PI*2);
+    rctx.fillStyle=grad2;
+    rctx.fill();
+  }
+
+  // === NOZZLE ===
+  rctx.beginPath();
+  rctx.moveTo(-7,bh/2-4);rctx.lineTo(7,bh/2-4);
+  rctx.lineTo(9,bh/2+8);rctx.lineTo(-9,bh/2+8);rctx.closePath();
+  rctx.fillStyle='#374151';rctx.fill();
+  rctx.strokeStyle='#4b5563';rctx.lineWidth=1;rctx.stroke();
+  // nozzle ring
+  rctx.beginPath();rctx.ellipse(0,bh/2+8,9,3,0,0,Math.PI*2);
+  rctx.fillStyle='#1f2937';rctx.fill();
+  rctx.strokeStyle='#6b7280';rctx.lineWidth=0.8;rctx.stroke();
+
+  // === FINS ===
+  // Left fin
+  rctx.beginPath();
+  rctx.moveTo(-bw/2,bh/2-2);
+  rctx.lineTo(-bw/2-14,bh/2+6);
+  rctx.lineTo(-bw/2-8,bh/2-16);
+  rctx.lineTo(-bw/2,bh/2-20);rctx.closePath();
+  const finGrad=rctx.createLinearGradient(-bw/2-14,0,-bw/2,0);
+  finGrad.addColorStop(0,'#312e81');finGrad.addColorStop(1,'#4f46e5');
+  rctx.fillStyle=finGrad;rctx.fill();
+  rctx.strokeStyle='#6366f1';rctx.lineWidth=0.8;rctx.stroke();
+  // Right fin
+  rctx.beginPath();
+  rctx.moveTo(bw/2,bh/2-2);
+  rctx.lineTo(bw/2+14,bh/2+6);
+  rctx.lineTo(bw/2+8,bh/2-16);
+  rctx.lineTo(bw/2,bh/2-20);rctx.closePath();
+  rctx.fillStyle=finGrad;rctx.fill();
+  rctx.strokeStyle='#6366f1';rctx.lineWidth=0.8;rctx.stroke();
+
+  // === BODY ===
+  rctx.beginPath();
+  rctx.moveTo(-bw/2,bh/2);
+  rctx.lineTo(-bw/2,-bh/2+14);
+  rctx.quadraticCurveTo(-bw/2,-bh/2,0,-bh/2-14);
+  rctx.quadraticCurveTo(bw/2,-bh/2,bw/2,-bh/2+14);
+  rctx.lineTo(bw/2,bh/2);rctx.closePath();
+  const bodyGrad=rctx.createLinearGradient(-bw/2,0,bw/2,0);
+  bodyGrad.addColorStop(0,'#c7d2fe');
+  bodyGrad.addColorStop(0.3,'#e0e7ff');
+  bodyGrad.addColorStop(0.65,'#c4b5fd');
+  bodyGrad.addColorStop(1,'#818cf8');
+  rctx.fillStyle=bodyGrad;rctx.fill();
+  rctx.strokeStyle='rgba(167,139,250,0.6)';rctx.lineWidth=1;rctx.stroke();
+
+  // === BODY PANEL LINES ===
+  rctx.strokeStyle='rgba(99,102,241,0.25)';rctx.lineWidth=0.8;
+  rctx.beginPath();rctx.moveTo(-bw/2+5,bh/2-4);rctx.lineTo(-bw/2+5,-bh/2+20);rctx.stroke();
+  rctx.beginPath();rctx.moveTo(bw/2-5,bh/2-4);rctx.lineTo(bw/2-5,-bh/2+20);rctx.stroke();
+  // mid band
+  rctx.beginPath();rctx.moveTo(-bw/2,0);rctx.lineTo(bw/2,0);
+  rctx.strokeStyle='rgba(129,140,248,0.3)';rctx.lineWidth=2;rctx.stroke();
+
+  // === WINDOW ===
+  rctx.beginPath();rctx.ellipse(0,-6,9,9,0,0,Math.PI*2);
+  const winGrad=rctx.createRadialGradient(-3,-9,1,0,-6,9);
+  winGrad.addColorStop(0,'rgba(186,230,253,0.95)');
+  winGrad.addColorStop(0.5,'rgba(56,189,248,0.8)');
+  winGrad.addColorStop(1,'rgba(14,116,144,0.9)');
+  rctx.fillStyle=winGrad;rctx.fill();
+  rctx.strokeStyle='rgba(186,230,253,0.6)';rctx.lineWidth=1.5;rctx.stroke();
+  // window reflection
+  rctx.beginPath();rctx.ellipse(-3,-9,3,2.5,Math.PI/4,0,Math.PI*2);
+  rctx.fillStyle='rgba(255,255,255,0.55)';rctx.fill();
+
+  // === NOSE STRIPE ===
+  rctx.beginPath();
+  rctx.moveTo(-5,-bh/2+8);rctx.lineTo(5,-bh/2+8);
+  rctx.lineTo(4,-bh/2+16);rctx.lineTo(-4,-bh/2+16);rctx.closePath();
+  rctx.fillStyle='rgba(251,191,36,0.7)';rctx.fill();
+
+  // === ENGINE GLOW RING ===
+  if(thrusting){
+    rctx.beginPath();rctx.ellipse(0,bh/2,5,2,0,0,Math.PI*2);
+    rctx.fillStyle='rgba(251,191,36,0.5)';rctx.fill();
+  }
+
+  rctx.restore();
+}
+
+// Trail particles
+function addTrailParticle(){
+  const tailX=rkX-Math.sin(rkAngle+Math.PI/2)*32;
+  const tailY=rkY+Math.cos(rkAngle+Math.PI/2)*32;
+  trailParticles.push({
+    x:tailX+(Math.random()-0.5)*6,
+    y:tailY+(Math.random()-0.5)*6,
+    vx:(Math.random()-0.5)*1.2,
+    vy:(Math.random()-0.5)*1.2,
+    life:1,
+    r:Math.random()*3+1.5,
+    color:`hsl(${200+Math.random()*60},80%,65%)`
+  });
+}
+
+function drawTrail(){
+  trailParticles=trailParticles.filter(p=>p.life>0);
+  trailParticles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.life-=0.04;
+    const tr=Math.max(0.01,p.r*p.life);
+    rctx.beginPath();rctx.arc(p.x,p.y,tr,0,Math.PI*2);
+    rctx.fillStyle=p.color.replace(')',`,${p.life*0.6})`).replace('hsl','hsla');
+    rctx.fill();
+  });
+}
+
+// Physics loop
+let keys={ArrowUp:false,ArrowDown:false,ArrowLeft:false,ArrowRight:false,w:false,a:false,s:false,d:false};
+const THRUST=0.18, ROT=0.045, DRAG=0.985, MAX_V=6;
+
+function updateRocket(){
+  if(!spaceActive) return;
+  const up=keys.ArrowUp||keys.w;
+  const lft=keys.ArrowLeft||keys.a;
+  const rgt=keys.ArrowRight||keys.d;
+  const down=keys.ArrowDown||keys.s;
+
+  if(lft) rkAngle-=ROT;
+  if(rgt) rkAngle+=ROT;
+  if(up){
+    rkVX+=Math.cos(rkAngle)*THRUST;
+    rkVY+=Math.sin(rkAngle)*THRUST;
+  }
+  if(down){
+    rkVX-=Math.cos(rkAngle)*THRUST*0.5;
+    rkVY-=Math.sin(rkAngle)*THRUST*0.5;
+  }
+  const speed=Math.hypot(rkVX,rkVY);
+  if(speed>MAX_V){rkVX=rkVX/speed*MAX_V;rkVY=rkVY/speed*MAX_V;}
+  rkVX*=DRAG; rkVY*=DRAG;
+  rkX+=rkVX; rkY+=rkVY;
+
+  // Wrap around edges
+  if(rkX<-40) rkX=innerWidth+40;
+  if(rkX>innerWidth+40) rkX=-40;
+  if(rkY<-40) rkY=innerHeight+40;
+  if(rkY>innerHeight+40) rkY=-40;
+
+  if(up) addTrailParticle();
+
+  // key UI
+  document.getElementById('kup').classList.toggle('active',up);
+  document.getElementById('kleft').classList.toggle('active',lft);
+  document.getElementById('kright').classList.toggle('active',rgt);
+  document.getElementById('kdown').classList.toggle('active',down);
+
+  // Check planet landing
+  checkPlanetLanding(up);
+}
+
+function checkPlanetLanding(thrusting){
+  let found=null;
+  planets.forEach((p,i)=>{
+    const px=p.posX*innerWidth, py=p.posY*innerHeight;
+    const d=Math.hypot(rkX-px,rkY-py);
+    if(d<p.size*0.72) found=i;
+  });
+  if(found!==null && landingPlanet!==found){
+    landingPlanet=found;
+    openPanel(found);
+  } else if(found===null){
+    landingPlanet=null;
+  }
+}
+
+function rocketLoop(){
+  rctx.clearRect(0,0,rc.width,rc.height);
+  if(!spaceActive) return requestAnimationFrame(rocketLoop);
+  updateRocket();
+  const up=keys.ArrowUp||keys.w;
+  drawTrail();
+  // glow under rocket
+  const glowG=rctx.createRadialGradient(rkX,rkY,0,rkX,rkY,50);
+  glowG.addColorStop(0,'rgba(167,139,250,0.12)');
+  glowG.addColorStop(1,'transparent');
+  rctx.beginPath();rctx.arc(rkX,rkY,50,0,Math.PI*2);
+  rctx.fillStyle=glowG;rctx.fill();
+  drawRocket(rkX,rkY,rkAngle,up);
+  requestAnimationFrame(rocketLoop);
+}
+rocketLoop();
+
+document.addEventListener('keydown',e=>{
+  if(keys.hasOwnProperty(e.key)) { keys[e.key]=true; e.preventDefault(); }
+});
+document.addEventListener('keyup',e=>{
+  if(keys.hasOwnProperty(e.key)) keys[e.key]=false;
+});
+
+// ============================================================
+// PLANETS
+// ============================================================
+function createPlanets(){
+  const space=document.getElementById('space');
+  const W=innerWidth,H=innerHeight;
+
+  planets.forEach((p,i)=>{
+    // orbit ring
+    const orb=document.createElement('div');
+    orb.className='orbit-ring';
+    const os=p.size+55;
+    orb.style.cssText=`width:${os}px;height:${os}px;left:${p.posX*W-os/2}px;top:${p.posY*H-os/2}px;`;
+    space.appendChild(orb);
+
+    const wrap=document.createElement('div');
+    wrap.style.cssText=`position:absolute;left:${p.posX*W-p.size/2}px;top:${p.posY*H-p.size/2}px;width:${p.size}px;height:${p.size}px;cursor:pointer;z-index:15;`;
+    wrap.dataset.idx=i;
+
+    // glow
+    const halo=document.createElement('div');
+    halo.style.cssText=`position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,${p.glow} 0%,transparent 70%);pointer-events:none;animation:orbPulse ${2.5+i*0.4}s ease-in-out infinite;`;
+    wrap.appendChild(halo);
+
+    // planet SVG
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    const r=p.size/2;
+    svg.setAttribute('viewBox',`0 0 ${p.size} ${p.size}`);
+    svg.style.cssText='width:100%;height:100%;overflow:visible;';
+
+    const defs=document.createElementNS(ns,'defs');
+    const rg=document.createElementNS(ns,'radialGradient');
+    rg.setAttribute('id',`pg${i}`);rg.setAttribute('cx','35%');rg.setAttribute('cy','30%');rg.setAttribute('r','70%');
+    const rs1=document.createElementNS(ns,'stop');rs1.setAttribute('offset','0%');rs1.setAttribute('stop-color',lc(p.color,50));
+    const rs2=document.createElementNS(ns,'stop');rs2.setAttribute('offset','100%');rs2.setAttribute('stop-color',dc(p.color,40));
+    rg.appendChild(rs1);rg.appendChild(rs2);defs.appendChild(rg);
+    svg.appendChild(defs);
+
+    const ci=document.createElementNS(ns,'circle');
+    ci.setAttribute('cx',r);ci.setAttribute('cy',r);ci.setAttribute('r',r-2);
+    ci.setAttribute('fill',`url(#pg${i})`);ci.setAttribute('stroke',p.color);ci.setAttribute('stroke-width','1.5');ci.setAttribute('stroke-opacity','0.5');
+    svg.appendChild(ci);
+
+    // craters/marks
+    const marks=[[0.3,0.35,0.12],[0.6,0.55,0.08],[0.45,0.25,0.06],[0.2,0.6,0.07]];
+    marks.forEach(([mx,my,mr])=>{
+      const m=document.createElementNS(ns,'circle');
+      m.setAttribute('cx',mx*p.size);m.setAttribute('cy',my*p.size);m.setAttribute('r',mr*p.size);
+      m.setAttribute('fill','rgba(0,0,0,0.12)');m.setAttribute('stroke','rgba(255,255,255,0.04)');m.setAttribute('stroke-width','1');
+      svg.appendChild(m);
+    });
+
+    // ring
+    if(p.ring){
+      const rng=document.createElementNS(ns,'ellipse');
+      rng.setAttribute('cx',r);rng.setAttribute('cy',r);
+      rng.setAttribute('rx',r+16);rng.setAttribute('ry',7);
+      rng.setAttribute('fill','none');rng.setAttribute('stroke',p.color);
+      rng.setAttribute('stroke-width','3.5');rng.setAttribute('stroke-opacity','0.3');
+      rng.setAttribute('transform',`rotate(-18,${r},${r})`);
+      svg.appendChild(rng);
+    }
+
+    wrap.appendChild(svg);
+
+    // icon
+    const ic=document.createElement('div');
+    ic.textContent=p.icon;
+    ic.style.cssText=`position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:${p.size*0.34}px;pointer-events:none;`;
+    wrap.appendChild(ic);
+
+    // label
+    const lb=document.createElement('div');
+    lb.className='planet-label';
+    lb.textContent=p.label;
+    lb.style.cssText=`color:${p.color};text-shadow:0 0 12px ${p.glow};top:${p.size+10}px;left:50%;transform:translateX(-50%);`;
+    wrap.appendChild(lb);
+
+    wrap.addEventListener('click',()=>openPanel(i));
+    space.appendChild(wrap);
+    planetEls.push(wrap);
+  });
+}
+
+function lc(hex,pct){const n=parseInt(hex.slice(1),16);return `rgb(${Math.min(255,(n>>16)+pct)},${Math.min(255,((n>>8)&0xff)+pct)},${Math.min(255,(n&0xff)+pct)})`;}
+function dc(hex,pct){const n=parseInt(hex.slice(1),16);return `rgb(${Math.max(0,(n>>16)-pct)},${Math.max(0,((n>>8)&0xff)-pct)},${Math.max(0,(n&0xff)-pct)})`;}
+
+// ============================================================
+// PANEL
+// ============================================================
+function openPanel(idx){
+  const p=planets[idx];
+  document.getElementById('panel-icon').textContent=p.icon;
+  document.getElementById('panel-title').textContent=p.label;
+  document.getElementById('panel-content').innerHTML=p.content;
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('hint-bar').style.opacity='0';
+  activePanel=idx;
+}
+function closePanel(){
+  document.getElementById('panel').classList.remove('open');
+  activePanel=null;
+  document.getElementById('hint-bar').style.opacity='1';
+}
+
+// ============================================================
+// TRANSITIONS
+// ============================================================
+function enterSpace(){
+  const landing=document.getElementById('landing');
+  landing.style.opacity='0';landing.style.transform='scale(1.08)';
+  landing.style.transition='opacity 0.7s,transform 0.7s';
+  setTimeout(()=>{
+    landing.style.display='none';
+    document.getElementById('space').style.display='block';
+    document.getElementById('back-btn').style.display='flex';
+    document.getElementById('hint-bar').style.display='block';
+    document.getElementById('key-display').style.display='flex';
+    spaceActive=true;
+    createPlanets();
+    rkX=innerWidth/2; rkY=innerHeight/2;
+    rkAngle=-Math.PI/2;
+  },720);
+}
+
+function goBack(){
+  spaceActive=false;
+  document.getElementById('space').style.display='none';
+  document.getElementById('back-btn').style.display='none';
+  document.getElementById('key-display').style.display='none';
+  document.getElementById('panel').classList.remove('open');
+  planetEls.forEach(el=>el.remove()); planetEls=[];
+  document.querySelectorAll('.orbit-ring').forEach(el=>el.remove());
+  const landing=document.getElementById('landing');
+  landing.style.transition='none';landing.style.opacity='0';landing.style.transform='scale(0.96)';landing.style.display='flex';
+  setTimeout(()=>{
+    landing.style.transition='opacity 0.6s,transform 0.6s';
+    landing.style.opacity='1';landing.style.transform='scale(1)';
+  },40);
+}
+</script>
+</body>
+</html>
